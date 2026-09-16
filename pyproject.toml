@@ -29,7 +29,7 @@ build-backend = "poetry.core.masonry.api"
 package-mode = false
 
 [tool.pyrefly]
-import-roots = ["."]
+search-path = ["."]
 project-includes = [
     "**/*.py*",
     "**/*.ipynb",
