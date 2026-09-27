@@ -29,11 +29,14 @@ def get_cliente(cliente_id: int, db: Session = Depends(get_bd)):
 @router.post("/") 
 def create_cliente(cliente: Cliente, db: Session = Depends(get_bd)):
     try:
+        if cliente.telefono is None or cliente.telefono == "":
+            raise HTTPException(status_code=400, detail={"status": "error", "message": "El telefono no puede estar vacio o nulo"})
+        
         new_cliente = ClienteModel(nombre=cliente.nombre, telefono=cliente.telefono)
         db.add(new_cliente)
         db.commit()
     except Exception as e:
-        raise HTTPException(status_code=400, detail={"status": "error", "message": str(e), "origin": e.orig})
+        raise HTTPException(status_code=400, detail={"status": "error", "message": str(e), "origin": getattr(e, "orig", None)})
     
     return {"status": "ok", "message": "Cliente creado exitosamente"}
     
@@ -45,12 +48,15 @@ def update_cliente(cliente_id: int, cliente: Cliente, db: Session = Depends(get_
         if not query_cliente:
             raise HTTPException(status_code=404, detail={"status": "error", "message": "Cliente no encontrado"})
         
+        if cliente.telefono is not None and cliente.telefono != "":
+            query_cliente.telefono = cliente.telefono
+        else:
+            raise HTTPException(status_code=400, detail={"status": "error", "message": "El telefono no puede estar vacio o nulo"})
+
         query_cliente.nombre = cliente.nombre
-        query_cliente.telefono = cliente.telefono
-        
         db.commit()
     except Exception as e:
-        raise HTTPException(status_code=400, detail={"status": "error", "message": str(e), "origin": e.orig})
+        raise HTTPException(status_code=400, detail={"status": "error", "message": str(e), "origin": getattr(e, "orig", None)})
     
     return {"status": "ok", "message": "Cliente actualizado exitosamente"}
 
@@ -67,7 +73,7 @@ def update_cliente_parcial(cliente_id: int, cliente: ClientePatch, db: Session =
         
         db.commit()
     except Exception as e:
-        raise HTTPException(status_code=400, detail={"status": "error", "message": str(e), "origin": e.orig})
+        raise HTTPException(status_code=400, detail={"status": "error", "message": str(e), "origin": getattr(e, "orig", None)})
     
     return {"status": "ok", "message": "Cliente actualizado exitosamente"}
 
@@ -80,7 +86,7 @@ def delete_cliente(cliente_id: int, db: Session = Depends(get_bd)):
         db.delete(query_cliente)
         db.commit()
     except Exception as e:
-        raise HTTPException(status_code=400, detail={"status": "error", "message": str(e), "origin": e.orig})
+        raise HTTPException(status_code=400, detail={"status": "error", "message": str(e), "origin": getattr(e, "orig", None)})
 
     return {"status": "ok", "message": "Cliente eliminado exitosamente"}
 

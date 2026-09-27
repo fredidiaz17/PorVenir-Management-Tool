@@ -33,5 +33,6 @@ search-path = ["."]
 project-includes = [
     "**/*.py*",
     "**/*.ipynb",
+    "tests"
 ]
 exclude = [".venv", "**/.*"]

@@ -1,7 +1,7 @@
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 
 class BaseEtiqueta(BaseModel):
-    nombre_etiqueta: str
+    nombre_etiqueta: str 
     descripcion_etiqueta: str | None = "sin descripción"
     color_hex: str | None = "#000000"
 

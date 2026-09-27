@@ -123,7 +123,7 @@ La documentación completa del modelo de datos se encuentra en:
 
 - **Python 3.8+** (Recomendado 3.10 o superior).
 
-- **MySQL Server** instalado y ejecutándose.
+- **Poetry** instalado para la gestión de dependencias.
 
 - **Git** para clonar el repositorio.
 
@@ -143,10 +143,10 @@ source .venv/bin/activate
 ```
 ### Instalación de dependencias
 
-Con el entorno virtual activado, instala todas las librerías necesarias con `pip`:
+Con el entorno virtual activado, instala todas las librerías necesarias con `poetry`:
 
 ```bash
-pip install -r requirements.txt
+poetry install
 ```
 
 ### Variables de entorno
@@ -154,16 +154,19 @@ pip install -r requirements.txt
 El proyecto utiliza variables de entorno para manejar información sensible como credenciales de la base de datos. Crea un archivo llamado `.env` en la raíz del proyecto con la siguiente estructura:
 
 ```env
-DB_HOST=localhost
-DB_USER=tu_usuario_local
-DB_PASSWORD=tu_contraseña
-DB_PORT=3306
-DB_NAME=nombre_base_datos
+DB_HOST= localhost
+DB_USER= tu_usuario_local
+DB_PASSWORD= tu_contraseña
+DB_PORT= 3306
+DB_NAME= nombre_base_datos
 ```
 
-> **Nota**: *Recuerda reemplazar `tu_usuario_local`, `tu_contraseña`, y `nombre_base_datos` con tus credenciales reales de tu servidor MySQL local*.
+> **Nota**: *Este es solo un ejemplo de como deberia quedar el archivo .env, los datos de referencia son en el caso de ejecutar la BD en local*.
+> *Recuerda reemplazar `tu_usuario_local`, `tu_contraseña`, y `nombre_base_datos` con tus credenciales reales de tu servidor MySQL local*.
 
 ### Creación de la base de datos
+
+Si se quiere probar el programa usando una BD en local.
 
 1. Inicia sesión en tu servidor MySQL.
 
@@ -190,7 +193,7 @@ enlaces a documentación mencionada hasta el momento:
 |Documento | Contenido |
 |----------|-----------|
 | [BD_INFO.md](docs/es-Español/BD_INFO.md) | Modelo de datos |
-| (Por crear) | Reglas de negocio |
+| [Business_Rules-es.md](docs/es-Español/Business_Rules-es.md) | Reglas de negocio |
 | [Schema.sql](docs/schema.sql) | Archivo DDL para la creación de la base de datos |
 | (Por crear) | Diagrama Entidad-Relación |
 | [Modelo_Logico.txt](docs/Modelo_Logico.txt) | Modelo lógico |

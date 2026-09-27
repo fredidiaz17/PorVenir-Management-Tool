@@ -11,7 +11,7 @@ class DeudaModel(Base):
     __tablename__ = "deuda"
     
     id_deuda: Mapped[int] = mapped_column(primary_key=True)
-    saldo_pendiente: Mapped[float | None] = mapped_column(Float, default=0.0)
+    saldo_pendiente: Mapped[float] = mapped_column(Float, default=0.0)
     estado: Mapped[bool] = mapped_column(Boolean, default=True)
     id_cliente: Mapped[int] = mapped_column(ForeignKey("cliente.id_cliente", ondelete="CASCADE"), unique=True)
 
