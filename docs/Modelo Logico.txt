@@ -1,83 +1,243 @@
-// Use DBML to define your database structure
-// Docs: https://dbml.dbdiagram.io/docs
-
-Table Etiqueta {
-  id_etiqueta integer [pk, increment]
-  nombre_etiqueta varchar(100)
-  descripcion text
-  color_hex varchar(7) // Ej: #FF5733
+Project PorvenirMGT {
+  database_type: 'PostgreSQL'
 }
 
-Table Producto {
-  id_producto integer [pk, increment]
-  nombre varchar(150)
-  cantidad decimal(10,2)
-  unidad_medida varchar(10)
-  descripcion text
-  precio decimal(10,2)
-  id_marca integer [not null]
-  indexes { (id_marca) }
+Enum unidad_medida_enum {
+  gramos
+  kilogramos
+  libras
+  litros
+  mililitros
+  unidades
+  docenas
+  paquetes
 }
 
-Table producto_etiquetas {
-  producto_id integer [not null]
-  etiqueta_id integer [not null]
-  fecha_asignacion timestamp
-  indexes {
-    (producto_id, etiqueta_id) [pk] // clave compuesta
-    (producto_id)
-    (etiqueta_id)
-  }
+Enum estado_pedido_enum {
+  pendiente_por_hacer
+  en_camino
+  recibido
+  rechazado
+  no_entregado
 }
 
-Table Marca {
-  id_marca integer [pk, increment]
-  nombre varchar(100)
-  descripcion text
-  id_compania integer [not null]
-  indexes { (id_compania) }
+Enum tipo_oferta_enum {
+  descuento
+  combo
 }
 
-Table Compania {
+Enum medio_pago_enum {
+  efectivo
+  digital
+  mixto
+  fiado
+}
+
+Enum estado_deuda_enum {
+  pendiente
+  pagada
+}
+
+Table compania {
   id_compania integer [pk, increment]
-  nombre varchar(100)
-  nit varchar(15)
-  direccion varchar(50)
-  telefono varchar(15)
+  nombre varchar [not null, unique]
 }
 
-Table Preventista {
-  id_preventista integer [pk, increment]
-  nombre varchar(100)
-  telefono varchar(15)
+Table marca {
+  id_marca integer [pk, increment]
   id_compania integer [not null]
-  indexes { (id_compania) }
+  nombre varchar [not null, unique]
+  descripcion text
 }
 
-Table Pedido {
-  id_pedido integer [pk, increment]
-  fecha_pedido timestamp
-  estado varchar(20) // considera enum o check
-  total decimal(15,2)
-  id_preventista integer [not null]
-  indexes { (id_preventista) }
+Table preventista {
+  id_preventista integer [pk, increment]
+  id_compania integer [not null]
+  nombre varchar [not null]
+  telefono varchar
 }
 
-Table pedido_productos{
-  pedido_id integer [not null]
-  producto_id integer [not null]
+Table producto {
+  id_producto integer [pk, increment]
+  id_marca integer [not null]
+  nombre varchar [not null, unique]
+  cantidad_stock decimal(12,3) [not null, default: 0]
+  unidad_medida unidad_medida_enum [not null, default: 'unidades']
+  precio_compra decimal(12,2) [not null]
+  precio_venta decimal(12,2) [not null]
+  porcentaje_iva decimal(5,2)
+}
+
+Table etiqueta {
+  id_etiqueta integer [pk, increment]
+  nombre_etiqueta varchar [not null, unique]
+  descripcion_etiqueta text
+  color_hex varchar(7) [not null, default: '#ffffff']
+}
+
+Table producto_etiqueta {
+  id_producto integer [not null]
+  id_etiqueta integer [not null]
+  estado varchar
+
   indexes {
-    (pedido_id, producto_id) [pk] // clave compuesta
-    (pedido_id)
-    (producto_id) 
+    (id_producto, id_etiqueta) [pk]
   }
 }
 
-Ref: producto_etiquetas.producto_id > Producto.id_producto
-Ref: producto_etiquetas.etiqueta_id > Etiqueta.id_etiqueta
-Ref: Compania.id_compania < Marca.id_compania [delete: cascade]
-Ref: Marca.id_marca < Producto.id_marca [delete: cascade]
-Ref: Compania.id_compania < Preventista.id_compania [delete: cascade, update: cascade]
-Ref: Preventista.id_preventista < Pedido.id_preventista [delete: cascade, update: cascade]
-Ref: Pedido.id_pedido < pedido_productos.pedido_id
-Ref: Producto.id_producto < pedido_productos.producto_id
+Table pedido {
+  id_pedido integer [pk, increment]
+  id_preventista integer [not null]
+  fecha_pedido timestamp [not null]
+  estado estado_pedido_enum [not null, default: 'pendiente_por_hacer']
+  subtotal decimal(12,2) [not null]
+  impuestos decimal(12,2) [not null]
+  total decimal(12,2) [not null]
+}
+
+Table detalle_pedido {
+  id_detalle_pedido integer [pk, increment]
+  id_pedido integer [not null]
+  id_producto integer
+  cantidad decimal(12,3) [not null]
+  precio_unitario decimal(12,2) [not null]
+  porcentaje_iva decimal(5,2)
+  iva_valor decimal(12,2) [not null]
+  subtotal_linea decimal(12,2) [not null]
+  total_linea decimal(12,2) [not null]
+}
+
+Table oferta {
+  id_oferta integer [pk, increment]
+  nombre varchar [not null, unique]
+  descripcion text
+  tipo_oferta tipo_oferta_enum [not null]
+  valor_descuento decimal(5,2)
+  cantidad_minima decimal(12,3)
+  producto_regalo integer
+  fecha_inicio date [not null]
+  fecha_fin date [not null]
+  estado varchar
+}
+
+Table oferta_producto {
+  id_oferta integer [not null]
+  id_producto integer [not null]
+
+  indexes {
+    (id_oferta, id_producto) [pk]
+  }
+}
+
+Table oferta_marca {
+  id_oferta integer [not null]
+  id_marca integer [not null]
+
+  indexes {
+    (id_oferta, id_marca) [pk]
+  }
+}
+
+Table oferta_etiqueta {
+  id_oferta integer [not null]
+  id_etiqueta integer [not null]
+
+  indexes {
+    (id_oferta, id_etiqueta) [pk]
+  }
+}
+
+Table oferta_compania {
+  id_oferta integer [not null]
+  id_compania integer [not null]
+
+  indexes {
+    (id_oferta, id_compania) [pk]
+  }
+}
+
+Table cliente {
+  id_cliente integer [pk, increment]
+  nombre varchar [not null]
+  telefono varchar
+}
+
+Table venta {
+  id_venta integer [pk, increment]
+  id_cliente integer [not null]
+  fecha timestamp [not null]
+  medio_pago medio_pago_enum [not null, default: 'efectivo']
+  total decimal(12,2) [not null]
+}
+
+Table detalle_venta {
+  id_detalle_venta integer [pk, increment]
+  id_venta integer [not null]
+  id_producto integer
+  precio_venta decimal(12,2) [not null]
+  cantidad decimal(12,3) [not null]
+  subtotal decimal(12,2) [not null]
+  descuento_manual decimal(12,2) [not null, default: 0]
+}
+
+Table deuda {
+  id_deuda integer [pk, increment]
+  id_cliente integer [not null, unique]
+  saldo_pendiente decimal(12,2) [not null, default: 0]
+  estado estado_deuda_enum [not null, default: 'pendiente']
+}
+
+Ref: marca.id_compania > compania.id_compania [delete: restrict]
+Ref: preventista.id_compania > compania.id_compania [delete: restrict]
+Ref: producto.id_marca > marca.id_marca [delete: restrict]
+Ref: producto_etiqueta.id_producto > producto.id_producto [delete: cascade]
+Ref: producto_etiqueta.id_etiqueta > etiqueta.id_etiqueta [delete: cascade]
+
+Ref: pedido.id_preventista > preventista.id_preventista [delete: restrict]
+Ref: detalle_pedido.id_pedido > pedido.id_pedido [delete: cascade]
+Ref: detalle_pedido.id_producto > producto.id_producto [delete: set null]
+
+Ref: oferta.producto_regalo > producto.id_producto [delete: set null]
+Ref: oferta_producto.id_oferta > oferta.id_oferta [delete: cascade]
+Ref: oferta_producto.id_producto > producto.id_producto [delete: cascade]
+Ref: oferta_marca.id_oferta > oferta.id_oferta [delete: cascade]
+Ref: oferta_marca.id_marca > marca.id_marca [delete: cascade]
+Ref: oferta_etiqueta.id_oferta > oferta.id_oferta [delete: cascade]
+Ref: oferta_etiqueta.id_etiqueta > etiqueta.id_etiqueta [delete: cascade]
+Ref: oferta_compania.id_oferta > oferta.id_oferta [delete: cascade]
+Ref: oferta_compania.id_compania > compania.id_compania [delete: cascade]
+
+Ref: venta.id_cliente > cliente.id_cliente [delete: restrict]
+Ref: detalle_venta.id_venta > venta.id_venta [delete: cascade]
+Ref: detalle_venta.id_producto > producto.id_producto [delete: set null]
+
+Ref: deuda.id_cliente - cliente.id_cliente [delete: cascade]
+
+TableGroup catalogo {
+  compania
+  marca
+  preventista
+  producto
+  etiqueta
+  producto_etiqueta
+}
+
+TableGroup compras {
+  pedido
+  detalle_pedido
+}
+
+TableGroup promociones {
+  oferta
+  oferta_producto
+  oferta_marca
+  oferta_etiqueta
+  oferta_compania
+}
+
+TableGroup ventas_y_cartera {
+  cliente
+  venta
+  detalle_venta
+  deuda
+}
