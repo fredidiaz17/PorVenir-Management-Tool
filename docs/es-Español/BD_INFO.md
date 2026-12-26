@@ -3,13 +3,17 @@
 ---
 # 📘 Estructura de la BD del proyecto PorvenirMGT
 
+## Proposito del documento.
+El archivo BD_INFO.md esta pensado para presentar informacion referenta a la BD, tales como sus **entidades**, **atributos** de estas y **relaciones**.
+
+Si quiere ver de donde surgen las decisiones de diseño tomadas, vease las [reglas de negocio](Business_Rules-es.md)
+
 ---
 ## ÍNDICE.
 1. [Entidades principales identificadas](#1-entidades-principales-identificadas)
 2. [Relaciones entre entidades](#2-relaciones-entre-entidades)
 3. [Entidades asociativas](#3-entidades-asociativas)
 4. [Atributos principales (Resumen general)](#4-atributos-principales-resumen-general)
-5. [Reglas o decisiones de diseño](#5-reglas-o-decisiones-de-diseño)
 ---
 
 ## 1. Entidades principales identificadas
@@ -53,7 +57,7 @@ Las etiquetas inactivas mantiene su vinculo con los productos, pero no se muestr
 - Una **oferta** puede aplicarse a una o varias **etiquetas**, las **etiquetas** pueden tener una o varias **ofertas** (N:M)
 
 ### Oferta - Marca
-- Una **oferta** puede aplicarse a una o varias **marcas**, las **marcas** pueden tener una o varias **etiquetas** (N:M)
+- Una **oferta** puede aplicarse a una o varias **marcas**, las **marcas** pueden tener una o varias **ofertas** (N:M)
 
 ### Oferta - Compañía
 - Una **oferta** puede aplicarse a una o varias **compañias**, las **compañias** pueden tener una o varias **ofertas** (N:M)
@@ -96,7 +100,7 @@ De lo contrario, se interpreta que hay una tabla intermedia en la relación sin 
 **Compañía:** id_compañia, nombre <br>
 **Marca:** id_marca, nombre, descripcion, id_compañia <br>
 **Producto:** id_producto, nombre, cantidad_stock, unidad_medida, precio_compra, precio_venta, porcentaje_iva, id_marca. <br>
-**Etiqueta:** id_etiqueta, nombre_etiqueta, descricion_etiqueta, color_hex. <br>
+**Etiqueta:** id_etiqueta, nombre_etiqueta, descripcion_etiqueta, color_hex. <br>
 **ProductoEtiqueta:** id_producto, id_etiqueta, estado. <br>
 **Oferta:** id_oferta, nombre, descripcion, tipo_oferta, valor_descuento, cantidad_minima, producto_regalo, fecha_inicio, fecha_fin, estado.<br>
 **Preventista:** id_preventista, nombre, telefono, id_compañia <br>
@@ -110,9 +114,3 @@ De lo contrario, se interpreta que hay una tabla intermedia en la relación sin 
 
 ---
 
-## 5. Reglas o decisiones de diseño
-
-* Las relaciones N:M se convierten en **entidades asociativas** cuando guardan datos propios (por ejemplo, DetallePedido).
-* Las relaciones 1:N permiten `NULL` cuando el registro puede ser opcional (por ejemplo, producto sin marca).
-* Si el usuario no selecciona marca o compañía, el sistema mostrará “Desconocido”.
-* Se aplica `ON DELETE CASCADE` y `ON UPDATE CASCADE` en claves foráneas para mantener la integridad referencial.
