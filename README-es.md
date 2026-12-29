@@ -47,7 +47,7 @@ Por ahora, esta API está pensada para ser consumida por la aplicación web del 
 
 El proyecto está construido bajo una arquitectura de **API RESTful** utilizando **FastAPI** como framework principal web por su alto rendimiento. 
 
-- **ORM y Base de datos**: Utiliza **SQLAlchemy** para interactuar con una base de datos MySQL (con **PyMySQL** como driver).
+- **ORM y Base de datos**: Utiliza **SQLAlchemy** para interactuar con una base de datos PostgreSQL (con **Psycopg** como driver).
 
 - **Validación de Datos**: Toda la validación de entrada y serialización de salida está manejada por **Pydantic**.
 
@@ -111,13 +111,15 @@ La documentación completa del modelo de datos se encuentra en:
 
 * **Lenguaje base**: Python
 * **Framework principal**: FastAPI.
-* **Base de datos**: MySQL. Pendiente migrar a PostgreSQL.
+* **Base de datos**: PostgreSQL. (Anteriormente MySQL)
 * **Herramientas de arquitectura**: SQLAlchemy (ORM), Pydantic (Validaciones).
 * **Herramientas de testing**: Pytest.
 
 ---
 
 ## 6. Instalación.
+
+*IMPORTANTE*: Esta API esta pensada para ser desplegada y consumida por medio de una web, por lo que no es necesario llevar a cabo estas instrucciones de instalacion. 
 
 ### Requisitos
 
@@ -162,7 +164,7 @@ DB_NAME= nombre_base_datos
 ```
 
 > **Nota**: *Este es solo un ejemplo de como deberia quedar el archivo .env, los datos de referencia son en el caso de ejecutar la BD en local*.
-> *Recuerda reemplazar `tu_usuario_local`, `tu_contraseña`, y `nombre_base_datos` con tus credenciales reales de tu servidor MySQL local*.
+
 
 ### Creación de la base de datos
 
