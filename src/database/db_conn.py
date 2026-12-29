@@ -5,16 +5,11 @@ import os
 
 load_dotenv()
 
-db_username = os.getenv("DB_USER")
-db_password = os.getenv("DB_PASSWORD")
-db_host = os.getenv("DB_HOST")
-db_port = os.getenv("DB_PORT")
-db_name = os.getenv("DB_NAME")
 
-db_url = f"postgresql+psycopg://{db_username}:{db_password}@{db_host}:{db_port}/{db_name}"
+db_url = os.environ["DATABASE_URL"] # Lanza key error si no encuentra la variable de entorno DATABASE_URL.
 
 # Creacion de objeto Engine, necesario para interactuar con la bd usando sqlalchemy
-engine = create_engine(db_url)
+engine = create_engine(db_url, pool_pre_ping=True) # pool_pre_ping: verifica la conexión antes de usarla.
 
 # Creador de sesiones para la bd
 SessionLocal = sessionmaker(autocommit=False, autoflush=False, bind=engine) 
